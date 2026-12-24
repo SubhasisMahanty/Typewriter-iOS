@@ -1,0 +1,95 @@
+name: Typewriter
+options:
+  bundleIdPrefix: com.typewriter
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: "NO"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_BITCODE: "NO"
+    DEAD_CODE_STRIPPING: "YES"
+    SWIFT_STRICT_CONCURRENCY: "minimal"
+
+targets:
+  TypewriterApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: TypewriterApp
+        excludes:
+          - "*.plist"
+      - path: Shared
+        excludes:
+          - "Resources/**"
+      - path: Shared/Resources
+        buildPhase: resources
+    info:
+      path: TypewriterApp/Info.plist
+    entitlements:
+      path: Config/TypewriterApp.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: Typewriter
+        PRODUCT_BUNDLE_IDENTIFIER: com.typewriter.keyboard
+        INFOPLIST_FILE: TypewriterApp/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: Config/TypewriterApp.entitlements
+        CODE_SIGN_STYLE: Automatic
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+    dependencies:
+      - target: TypewriterKeyboard
+        embed: true
+        codeSign: true
+
+  TypewriterKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TypewriterKeyboard
+        excludes:
+          - "*.plist"
+      - path: Shared
+        excludes:
+          - "Resources/**"
+      - path: Shared/Resources
+        buildPhase: resources
+    info:
+      path: TypewriterKeyboard/Info.plist
+    entitlements:
+      path: Config/KeyboardExtension.entitlements
+    settings:
+      base:
+        PRODUCT_NAME: TypewriterKeyboard
+        PRODUCT_BUNDLE_IDENTIFIER: com.typewriter.keyboard.extension
+        INFOPLIST_FILE: TypewriterKeyboard/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/KeyboardExtension.entitlements
+        CODE_SIGN_STYLE: Automatic
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        SKIP_INSTALL: "YES"
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+          - "@executable_path/../../Frameworks"
+
+schemes:
+  Typewriter:
+    build:
+      targets:
+        TypewriterApp: all
+        TypewriterKeyboard: all
+    run:
+      config: Debug
+    archive:
+      config: Release

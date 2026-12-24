@@ -1,0 +1,63 @@
+name: Build iOS IPA (AltStore / Sideloadly)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ipa.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
+
+jobs:
+  build-unsigned-ipa:
+    name: Build Unsigned .ipa on macOS
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Typewriter.app + TypewriterKeyboard.appex (unsigned)
+        run: |
+          xcodebuild \
+            -project Typewriter.xcodeproj \
+            -scheme Typewriter \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            clean build
+
+      - name: Package unsigned .ipa for AltStore / Sideloadly
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Typewriter.app"
+          test -d "$APP_PATH"
+          echo "Checking embedded keyboard extension..."
+          test -d "$APP_PATH/PlugIns/TypewriterKeyboard.appex"
+          rm -rf build/Payload Typewriter-v1.0.0-ios-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/Typewriter.app
+          cd build && zip -r -9 ../Typewriter-v1.0.0-ios-unsigned.ipa Payload
+          ls -lh ../Typewriter-v1.0.0-ios-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Typewriter-v1.0.0-ios-unsigned-ipa
+          path: ios/Typewriter-v1.0.0-ios-unsigned.ipa
+          retention-days: 30
