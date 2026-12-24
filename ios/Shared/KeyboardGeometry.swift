@@ -255,7 +255,7 @@ enum KeyboardGeometry {
         KeyDef(id: "r3_4", row: 2, col: 4, x: 787, y: 645, w: 116, h: 116, bars: [.slot(10), .slot(11)], stem: StemDef(x: 787, len: 84)),
         KeyDef(id: "r3_5", row: 2, col: 5, x: 913, y: 645, w: 116, h: 116, bars: [.slot(13), .slot(14)], stem: StemDef(x: 913, len: 84)),
         KeyDef(id: "r3_6", row: 2, col: 6, x: 1040, y: 645, w: 116, h: 116, bars: [.slot(15), .slot(16)], stem: StemDef(x: 1040, len: 84)),
-        KeyDef(id: "backspace", row: 2, col: 7, x: 1212, y: 645, w: 176, h: 116, bars: [.right0], special: .backspace, isRed: true, pill: true, stem: StemDef(x: 1170, len: 84)),
+        KeyDef(id: "backspace", row: 2, col: 7, x: 1212, y: 645, w: 176, h: 116, bars: [.right0], special: .backspace, pill: true, isRed: true, stem: StemDef(x: 1170, len: 84)),
 
         // Row 4
         KeyDef(id: "mode", row: 3, col: 0, x: 102, y: 804, w: 178, h: 114, bars: [.left0], special: .mode, pill: true),
